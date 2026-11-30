@@ -12,6 +12,13 @@
       "description": "Set up vendor-neutral OpenTelemetry (GenAI semantic conventions, OTLP) for an LLM app or agent.",
       "category": "observability",
       "tags": ["opentelemetry", "otel", "observability", "tracing", "llm", "agents"]
+    },
+    {
+      "name": "moyai",
+      "source": "./plugins/moyai",
+      "description": "Connect an LLM app or agent to the moyai OTLP collector, from whatever telemetry it has today.",
+      "category": "observability",
+      "tags": ["moyai", "opentelemetry", "otlp", "observability", "tracing", "llm", "agents"]
     }
   ]
 }

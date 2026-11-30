@@ -17,6 +17,10 @@ What it does:
 
 Supports TypeScript/JavaScript and Python in depth, and other languages on a best-effort basis.
 
+## `/setup-moyai`
+
+Connects a project to the moyai OTLP collector from wherever its telemetry is today. If the app has no LLM telemetry, it hands off to `/setup-agent-observability` first. If the app sends OTel to another backend, an OTel Collector or a vendor SDK, it asks whether moyai should replace that destination or be added alongside it, then makes the change. It finishes by checking that a real trace reaches moyai.
+
 ## Install
 
 ### As a Claude Code plugin
@@ -24,9 +28,10 @@ Supports TypeScript/JavaScript and Python in depth, and other languages on a bes
 ```
 /plugin marketplace add moyai-gray/agent-observability-skills
 /plugin install agent-observability@moyai
+/plugin install moyai@moyai
 ```
 
-Then run `/setup-agent-observability`, or just ask Claude to "add tracing to my agent".
+Then run `/setup-agent-observability`, or just ask Claude to "add tracing to my agent". Run `/setup-moyai` to send traces to moyai.
 
 ### One-off, via curl
 
@@ -53,6 +58,9 @@ plugins/agent-observability/
   skills/setup-agent-observability/
     SKILL.md                             the workflow
     references/                          loaded on demand (locally or from GitHub)
+plugins/moyai/
+  .claude-plugin/plugin.json             plugin manifest (holds the version)
+  skills/setup-moyai/SKILL.md            self-contained, no references
 fixtures/                                sample projects for testing the skill
 scripts/version.sh                       keep versions and pinned URLs in sync
 ```

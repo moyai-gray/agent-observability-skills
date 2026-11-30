@@ -1,0 +1,13 @@
+{
+  "name": "moyai",
+  "version": "0.1.0",
+  "description": "Connect an LLM app or agent to the moyai OTLP collector, from whatever telemetry it has today.",
+  "author": {
+    "name": "Moyai",
+    "url": "https://github.com/moyai-ai"
+  },
+  "homepage": "https://github.com/moyai-gray/agent-observability-skills",
+  "repository": "https://github.com/moyai-gray/agent-observability-skills",
+  "license": "MIT",
+  "keywords": ["moyai", "opentelemetry", "otel", "otlp", "observability", "tracing", "llm", "agents"]
+}

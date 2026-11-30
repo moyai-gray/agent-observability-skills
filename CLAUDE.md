@@ -1,6 +1,11 @@
 # agent-observability-skills
 
-A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, marketplace name `moyai`) shipping one plugin, `agent-observability`, with one skill, `setup-agent-observability`. The skill is also distributed as a single curl-able `SKILL.md`, so it must work on its own.
+A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, marketplace name `moyai`) shipping two plugins:
+
+- `agent-observability`, with the vendor-neutral skill `setup-agent-observability`. It is also distributed as a single curl-able `SKILL.md`, so it must work on its own.
+- `moyai`, with `setup-moyai`, which connects an app to the moyai OTLP collector from whatever telemetry it has. It is one self-contained `SKILL.md` with no `references/`: moyai facts live in its "The moyai collector" table, and apps with no LLM telemetry are handed to `/setup-agent-observability` rather than having its files loaded.
+
+The constraints and release steps below are for `setup-agent-observability`. `setup-moyai` is versioned only in `plugins/moyai/.claude-plugin/plugin.json`: bump it there when the skill changes.
 
 ## Constraints the skill depends on
 
