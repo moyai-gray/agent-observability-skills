@@ -40,7 +40,7 @@ Ask with AskUserQuestion when available (one step's questions in one call, recom
 
 Survey each **unit** (a separately launched program: app, service, worker). For each, record:
 
-- how it calls LLMs (Vercel AI SDK, provider SDKs, agent frameworks, raw HTTP to an inference API)
+- how it calls LLMs: through an SDK (Vercel AI SDK, a provider's official SDK, an agent framework, a gateway library like LiteLLM), or as **raw HTTP** (requests to an inference API that the app builds itself with `fetch`, `httpx`, `requests`, `curl` or an in-house wrapper, or makes through a third-party HTTP client that isn't one of those SDKs)
 - its telemetry: an OTel SDK setup (`NodeSDK`, `@vercel/otel`, `TracerProvider`, `opentelemetry-instrument`), GenAI instrumentation packages, `OTEL_*` env vars and where they point, an OTel Collector it exports to (a collector config YAML, an `otel/opentelemetry-collector*` image in compose or k8s), vendor SDKs (Langfuse, LangSmith, Logfire, Traceloop, Phoenix, Datadog, Sentry)
 - its env mechanism: `.env*` files and their `.gitignore` coverage, deploy config
 
@@ -57,7 +57,9 @@ Then classify each unit into exactly one starting point:
 
 Done when every unit has one starting point. When unsure whether the existing instrumentation covers the unit's LLM library at its installed version, classify it **no LLM telemetry**: that branch hands off to a skill that knows the coverage.
 
-If no unit calls a model, tell the user moyai has nothing to trace here, say what you searched, and stop. If several units call models, list them with their starting points and ask which to connect (default: all).
+A **no LLM telemetry** unit whose LLM calls are all raw HTTP can't be connected: `/setup-agent-observability` only instruments apps that call LLMs through an SDK or framework. Exclude it, and tell the user that raw HTTP requests aren't supported. List its call sites, name the SDK that fits each endpoint (`openai` for an OpenAI-compatible `/chat/completions`, `anthropic` for `/messages`, `google-genai` for `:generateContent`), and say to rerun `/setup-moyai` after switching. A unit with both SDK and raw-HTTP calls goes ahead; the handoff reports the raw-HTTP sites it skipped.
+
+If no unit calls a model, tell the user moyai has nothing to trace here, say what you searched, and stop. If every unit that calls a model was excluded for raw HTTP, stop here, before getting a key. If several units call models, list them with their starting points and ask which to connect (default: all).
 
 ## Step 2: Gather
 
