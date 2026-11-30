@@ -1,6 +1,6 @@
 {
   "name": "agent-observability",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Set up vendor-neutral OpenTelemetry (GenAI semantic conventions, OTLP) for an LLM app or agent.",
   "author": {
     "name": "Moyai",

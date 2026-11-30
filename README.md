@@ -8,8 +8,8 @@ Point your coding agent at a project and it wires in **vendor-neutral OpenTeleme
 
 What it does:
 
-1. **Inventories** how the project calls LLMs: the Vercel AI SDK, provider SDKs (`openai`, `anthropic`, `google-genai`, Bedrock, …), agent frameworks (LangChain, LlamaIndex, Mastra, Pydantic AI, OpenAI Agents SDK, …), or raw HTTP. If the project makes no LLM calls, it says so and stops.
-2. **Picks the most vendor-neutral route** for each call path: native OTel support, then official OpenTelemetry instrumentation, then OpenLLMetry per-library packages on the plain OTel SDK, then hand-written GenAI spans (only after asking you).
+1. **Inventories** how the project calls LLMs: the Vercel AI SDK, provider SDKs (`openai`, `anthropic`, `google-genai`, Bedrock, …), agent frameworks (LangChain, LlamaIndex, Mastra, Pydantic AI, OpenAI Agents SDK, …). If the project makes no LLM calls, it says so and stops. Raw HTTP requests to an inference API (`fetch`, `httpx`, `curl`, …) aren't supported: the skill lists them and names the SDK to switch to, and stops if that's all the project has.
+2. **Picks the most vendor-neutral route** for each call path: native OTel support, then official OpenTelemetry instrumentation, then OpenLLMetry per-library packages on the plain OTel SDK, then hand-written GenAI spans for SDKs nothing covers (only after asking you).
 3. **Asks** for your OTLP endpoint and headers, and whether to capture prompt and completion content.
 4. **Implements** the bootstrap (extending any existing OTel setup), instrumentation and `OTEL_*` env config, with secrets kept in gitignored files.
 5. **Verifies** by triggering a real LLM call and confirming that telemetry exports.
