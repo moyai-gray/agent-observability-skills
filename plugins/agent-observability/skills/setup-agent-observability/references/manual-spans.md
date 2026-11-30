@@ -2,7 +2,7 @@
 
 Last verified: 2026-11-09 against `open-telemetry/semantic-conventions-genai` (unreleased, `gen-ai-dev/1.42.0-dev`).
 
-For call paths with no instrumentation (raw HTTP to an inference API, or an uncovered library), and only after the user said yes in Step 3. Add **one shared helper** per unit and wrap every approved call site with it, so attributes stay consistent and the diff stays small.
+For SDK call paths that no instrumentation covers, and for borderline calls the user opted into in Step 1, and only after the user said yes in Step 3. Raw HTTP to an inference API is not supported: never wrap it with this helper. Add **one shared helper** per unit and wrap every approved call site with it, so attributes stay consistent and the diff stays small.
 
 ## The span contract (OTel GenAI semantic conventions)
 
@@ -15,7 +15,7 @@ For call paths with no instrumentation (raw HTTP to an inference API, or an unco
 
 **Provider for OpenAI-compatible endpoints:** use the vendor actually serving the model when it's known (`ollama`, `groq`, `deepseek`, …). Otherwise use the API family (`openai`), and rely on `server.address` to identify the host (a LiteLLM proxy, vLLM).
 
-**Mapping common response shapes to usage:**
+**Mapping common response shapes to usage** (SDK response objects mirror these fields, often in camelCase in TypeScript):
 
 | API | input tokens | output tokens | finish reason |
 | --- | --- | --- | --- |
@@ -97,16 +97,12 @@ export function withGenAISpan<T>(req: GenAIRequest, call: () => Promise<T>, desc
 }
 ```
 
-Call site, wrapping the existing request and parse without changing their logic:
+Call site, wrapping the existing SDK call without changing its logic (here an SDK with an OpenAI-compatible chat response):
 
 ```ts
 const data = await withGenAISpan(
   { operation: "chat", provider: "openai", model, serverAddress: new URL(BASE_URL).hostname, inputMessages: messages },
-  async () => {
-    const res = await fetch(`${BASE_URL}/chat/completions`, { /* unchanged */ });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`); // keep the call site's existing error handling
-    return res.json();
-  },
+  () => client.chat.completions.create({ model, messages }), // unchanged
   (d) => ({
     responseModel: d.model,
     responseId: d.id,
@@ -207,21 +203,19 @@ def genai_span(
             raise
 ```
 
-Call site:
+Call site, wrapping the existing SDK call (here `mistralai` 2.x, which nothing instruments):
 
 ```python
-with genai_span("chat", "openai", model, server_address=urlparse(BASE_URL).hostname,
+with genai_span("chat", "mistral", model, server_address="api.mistral.ai",
                 input_messages=[{"role": m["role"], "parts": [{"type": "text", "content": m["content"]}]} for m in messages]) as s:
-    r = httpx.post(...)  # unchanged
-    r.raise_for_status()
-    data = r.json()
+    res = client.chat.complete(model=model, messages=messages)  # unchanged
     s.record_response(
-        response_model=data.get("model"), response_id=data.get("id"),
-        finish_reasons=[c["finish_reason"] for c in data["choices"]],
-        input_tokens=data.get("usage", {}).get("prompt_tokens"),
-        output_tokens=data.get("usage", {}).get("completion_tokens"),
-        output_messages=[{"role": "assistant", "parts": [{"type": "text", "content": c["message"]["content"]}],
-                          "finish_reason": c["finish_reason"]} for c in data["choices"]],
+        response_model=res.model, response_id=res.id,
+        finish_reasons=[c.finish_reason for c in res.choices],
+        input_tokens=res.usage.prompt_tokens if res.usage else None,
+        output_tokens=res.usage.completion_tokens if res.usage else None,
+        output_messages=[{"role": "assistant", "parts": [{"type": "text", "content": c.message.content}],
+                          "finish_reason": c.finish_reason} for c in res.choices],
     )
 ```
 
