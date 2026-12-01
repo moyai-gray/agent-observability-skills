@@ -16,7 +16,7 @@
     {
       "name": "moyai",
       "source": "./plugins/moyai",
-      "description": "Connect an LLM app or agent to the moyai OTLP collector, from whatever telemetry it has today.",
+      "description": "Point an LLM app's or agent's existing telemetry at the moyai OTLP collector, by configuration only.",
       "category": "observability",
       "tags": ["moyai", "opentelemetry", "otlp", "observability", "tracing", "llm", "agents"]
     }

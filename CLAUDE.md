@@ -3,7 +3,9 @@
 A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, marketplace name `moyai`) shipping two plugins:
 
 - `agent-observability`, with the vendor-neutral skill `setup-agent-observability`. It is also distributed as a single curl-able `SKILL.md`, so it must work on its own.
-- `moyai`, with `setup-moyai`, which connects an app to the moyai OTLP collector from whatever telemetry it has. It is one self-contained `SKILL.md` with no `references/`: moyai facts live in its "The moyai collector" table, and apps with no LLM telemetry are handed to `/setup-agent-observability` rather than having its files loaded.
+- `moyai`, with `setup-moyai`, which points an app's existing LLM telemetry at the moyai OTLP collector. It is configuration-only (decided 2026-12-01): it never adds instrumentation and never runs another skill, and for an app with no LLM telemetry it ends early and suggests `/setup-agent-observability` to the user. It is one self-contained `SKILL.md` with no `references/`: moyai facts live in its "The moyai collector" and "The moyai account" sections (re-verify them against the easterisland repo: `src/otelcol/config.yaml` and `src/otel/entrypoints/mcp_server.py`).
+
+`setup-moyai`'s Step 4 stops at the export on purpose (decided 2026-12-01, temporary): easterisland can't read SDK-exported traces back. Its trace store and trace lake tools don't include them, and `check_setup` covers only trial organizations and stays true once any trace is stored. When easterisland gains a read-back for SDK traces, add an arrival check to Step 4 and update its report line and the README.
 
 The constraints and release steps below are for `setup-agent-observability`. `setup-moyai` is versioned only in `plugins/moyai/.claude-plugin/plugin.json`: bump it there when the skill changes.
 

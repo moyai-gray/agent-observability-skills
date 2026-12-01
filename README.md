@@ -19,7 +19,7 @@ Supports TypeScript/JavaScript and Python in depth, and other languages on a bes
 
 ## `/setup-moyai`
 
-Connects a project to the moyai OTLP collector from wherever its telemetry is today. If the app has no LLM telemetry, it hands off to `/setup-agent-observability` first. If the app sends OTel to another backend, an OTel Collector or a vendor SDK, it asks whether moyai should replace that destination or be added alongside it, then makes the change. It finishes by checking that a real trace reaches moyai.
+Points a project's existing LLM telemetry at the moyai OTLP collector. It walks you through signing in to the moyai MCP server (`https://api.moyai.ai/mcp`), which creates your account if you have none, and gets an API key for your organization there. It only changes configuration and never adds instrumentation: if the app has no LLM telemetry, it stops and suggests `/setup-agent-observability`. If the app exports through an OTel Collector, it asks whether moyai should replace the current destination or be added alongside it. If the app exports directly to another backend or through a vendor SDK, it can replace that destination; sending to both needs a collector or exporter code, which it leaves to you. It finishes by sending a real trace and checking that it exports without errors. It does not yet check that the trace arrived in your account: moyai has no read-back for SDK traces.
 
 ## Install
 
