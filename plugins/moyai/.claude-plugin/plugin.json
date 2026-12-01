@@ -1,6 +1,6 @@
 {
   "name": "moyai",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Point an LLM app's or agent's existing telemetry at the moyai OTLP collector, by configuration only.",
   "author": {
     "name": "Moyai",

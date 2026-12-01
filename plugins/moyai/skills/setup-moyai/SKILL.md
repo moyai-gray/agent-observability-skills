@@ -1,6 +1,7 @@
 ---
 name: setup-moyai
-description: Point an LLM app's or agent's existing OpenTelemetry tracing at the moyai OTLP collector by changing configuration only (an OTel SDK, an OTel Collector, or a vendor SDK like Traceloop, Phoenix or Logfire). It never adds instrumentation: for an app with no LLM telemetry it ends early and suggests /setup-agent-observability. Use when the user wants to connect to moyai, send traces to moyai, or switch or add moyai as their observability backend.
+description: >-
+  Point an LLM app's or agent's existing OpenTelemetry tracing at the moyai OTLP collector by changing configuration only (an OTel SDK, an OTel Collector, or a vendor SDK like Traceloop, Phoenix or Logfire). It never adds instrumentation: for an app with no LLM telemetry it ends early and suggests /setup-agent-observability. Use when the user wants to connect to moyai, send traces to moyai, or switch or add moyai as their observability backend.
 license: MIT
 ---
 
