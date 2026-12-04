@@ -39,7 +39,7 @@ A person reaches their moyai account through the **moyai MCP server**: `https://
 | --- | --- |
 | `list_organizations()` | Their organizations, each with `organizationId`, `name`, `role` (`admin` or `member`), `tier` (`trial` or `full`) and `expiresAt` |
 | `create_organization(name)` | Creates a **trial** organization with them as admin. A person gets one trial, ever: a later call returns the same one with `created: false`, expired or not |
-| `create_api_key(organization_id, name)` | Admins only. Returns `apiKey`, shown once. The `coworkMonitoring` values beside it are for Claude Cowork: leave them |
+| `create_api_key(organization_id, name)` | Admins only. A `name` you choose is all lowercase with no spaces, like `new-api-key`. Returns `apiKey`, shown once. The `coworkMonitoring` values beside it are for Claude Cowork: leave them |
 
 A **trial** organization (the collector and `/signup/status` call its tier `provisional`) takes 50 MiB of traces per UTC day and keeps them 7 days, and its keys are refused after `expiresAt`, 7 days after it was created. Paying for it in observatory (`https://observatory.moyai.ai`) makes it **full**.
 
@@ -114,7 +114,7 @@ Then, for sign-in:
    - none: confirm a name with the user, tell them the trial's limits, and `create_organization(name)`.
    - only organizations where they are a `member`: only an admin can create a key. They get one from an admin, or create their own trial organization.
    - a trial past its `expiresAt` refuses its keys. Tell the user it needs upgrading in observatory, and stop until an organization can take traces.
-3. **Get the key**: `create_api_key(organization_id, name)`, named for the project (`<project> OTLP`). If the user already holds a key for that organization, use theirs instead; `/signup/status` names the organization a key belongs to.
+3. **Get the key**: `create_api_key(organization_id, name)`, named for the project in that lowercase, no-spaces form (`<project>-otlp`). If the user already holds a key for that organization, use theirs instead; `/signup/status` names the organization a key belongs to.
 
 Done when every question has an answer and you hold a key (or the user has said they'll set it), plus, when signed in, the organization it belongs to.
 
