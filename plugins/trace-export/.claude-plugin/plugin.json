@@ -1,0 +1,13 @@
+{
+  "name": "trace-export",
+  "version": "0.1.1",
+  "description": "Export traces from agent observability platforms into local files. Langfuse first.",
+  "author": {
+    "name": "Moyai",
+    "url": "https://github.com/moyai-ai"
+  },
+  "homepage": "https://github.com/moyai-gray/agent-observability-skills",
+  "repository": "https://github.com/moyai-gray/agent-observability-skills",
+  "license": "MIT",
+  "keywords": ["langfuse", "traces", "export", "observability", "llm", "agents"]
+}

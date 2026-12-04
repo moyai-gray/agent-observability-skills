@@ -19,6 +19,13 @@
       "description": "Point an LLM app's or agent's existing telemetry at the moyai OTLP collector, by configuration only.",
       "category": "observability",
       "tags": ["moyai", "opentelemetry", "otlp", "observability", "tracing", "llm", "agents"]
+    },
+    {
+      "name": "trace-export",
+      "source": "./plugins/trace-export",
+      "description": "Export traces from agent observability platforms into local files. Langfuse first.",
+      "category": "observability",
+      "tags": ["langfuse", "traces", "export", "observability", "llm", "agents"]
     }
   ]
 }
