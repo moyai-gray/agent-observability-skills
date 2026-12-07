@@ -15,12 +15,12 @@ Everything goes through standard OTLP and `OTEL_*` env vars, so the app stays ve
 
 ## The moyai collector
 
-Last verified: 2026-12-01. Every moyai-specific fact lives here and in "The moyai account".
+Last verified: 2026-12-07. Every moyai-specific fact lives here and in "The moyai account".
 
 | Fact | Value |
 | --- | --- |
 | Endpoint (base URL) | `https://api.moyai.ai/otlp`. SDKs append `/v1/traces`; a per-signal URL is `https://api.moyai.ai/otlp/v1/traces` |
-| Protocol | OTLP over HTTP only, `http/protobuf` or `http/json`. **No gRPC** |
+| Protocol | OTLP over HTTP only. Use `http/json` by default; `http/protobuf` is also accepted, for exporters that can't send JSON. **No gRPC** |
 | Auth | `Authorization: Bearer <key>`. In `OTEL_EXPORTER_OTLP_HEADERS` form: `Authorization=Bearer%20<key>` |
 | Signals | **Traces only.** Turn metrics and logs off for moyai: its logs path is reserved for Claude Cowork and would mangle app logs |
 | Resource attributes | None required: the key decides the tenant. moyai overwrites any `moyai.*` attributes, so never set them |
@@ -124,7 +124,7 @@ Follow the branch for each unit's starting point. Every branch changes the desti
 
 ### moyai already
 
-Check the env against the table (endpoint, HTTP protocol, header format, metrics and logs off), fix anything that's off, and go to Step 4.
+Check the env against the table (endpoint, HTTP protocol, header format, metrics and logs off), fix anything that's off, and go to Step 4. A working `http/protobuf` setup isn't off: leave it.
 
 ### other backend
 
@@ -132,13 +132,13 @@ In the unit's env file set these, and keep the lines they replace, commented out
 
 ```sh
 OTEL_EXPORTER_OTLP_ENDPOINT=https://api.moyai.ai/otlp
-OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_PROTOCOL=http/json
 OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer%20<key>
 OTEL_METRICS_EXPORTER=none
 OTEL_LOGS_EXPORTER=none
 ```
 
-If the setup hard-codes the old destination in code (an exporter built with `url:` or `endpoint=`), change it to read env instead: construct the exporter with no URL argument and it reads `OTEL_EXPORTER_OTLP_*`. If it uses a gRPC exporter, switch to the HTTP one (`@opentelemetry/exporter-trace-otlp-proto`, Python `opentelemetry-exporter-otlp-proto-http`). If metrics or logs exporters are built in code, remove them only with the user's agreement; otherwise leave them pointed at the old backend and say so in the report.
+If the setup hard-codes the old destination in code (an exporter built with `url:` or `endpoint=`), change it to read env instead: construct the exporter with no URL argument and it reads `OTEL_EXPORTER_OTLP_*`. Only some OTel SDKs can send OTLP as JSON. JavaScript can (`NodeSDK` and `@vercel/otel` read the protocol from env; a hand-built exporter needs `@opentelemetry/exporter-trace-otlp-http`). Python and Go can't: Python's `opentelemetry-instrument` stops with `Unsupported OTLP protocol 'http/json'`, and Go's `autoexport` accepts only `grpc` and `http/protobuf`. When the unit's SDK has no JSON exporter, or it would take more than a configuration change to get one, set `http/protobuf` instead. If it uses a gRPC exporter, switch to the HTTP one (`@opentelemetry/exporter-trace-otlp-http`, Python `opentelemetry-exporter-otlp-proto-http`). If metrics or logs exporters are built in code, remove them only with the user's agreement; otherwise leave them pointed at the old backend and say so in the report.
 
 ### collector
 
@@ -148,6 +148,7 @@ Change the collector config, not the app. Add an exporter and put it in the **tr
 exporters:
   otlphttp/moyai:
     endpoint: https://api.moyai.ai/otlp     # the exporter appends /v1/traces
+    encoding: json
     headers:
       Authorization: "Bearer ${env:MOYAI_API_KEY}"
 
@@ -161,7 +162,7 @@ Put `MOYAI_API_KEY` in the collector's environment (compose `environment:`/`env_
 
 ### vendor SDK
 
-Some vendor SDKs export OTLP and take their destination from configuration. Look up the vendor's current docs for that option and point it at moyai, over HTTP and for traces only:
+Some vendor SDKs export OTLP and take their destination from configuration. Look up the vendor's current docs for that option and point it at moyai, over HTTP and for traces only. Leave the SDK's own encoding as it is: moyai accepts both, and vendor SDKs often can't send JSON.
 
 - **Traceloop SDK**: `TRACELOOP_BASE_URL=https://api.moyai.ai/otlp` and `TRACELOOP_HEADERS=Authorization=Bearer%20<key>`.
 - **Phoenix `phoenix.otel.register`**: its `endpoint` (`https://api.moyai.ai/otlp/v1/traces`) and `headers`.
